@@ -4,8 +4,8 @@ This wiki serves as a comprehensive resource for users of QAnubis, providing doc
 
 ## Topics
 - [Getting Started](https://github.com/unipampa-lesse/qanubis/wiki/Getting_Started)
-- [User Manual](https://github.com/unipampa-lesse/qanubis/wiki/User_Manual)
 - [FAQ](https://github.com/unipampa-lesse/qanubis/wiki/FAQ)
 - [Contact](https://github.com/unipampa-lesse/qanubis/wiki/Contact)
+- [How to Contribute](https://github.com/unipampa-lesse/qanubis/wiki/How_to_Contribute)
 
 Feel free to explore the documentation and learn more about QAnubis!
