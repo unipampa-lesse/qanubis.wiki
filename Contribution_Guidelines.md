@@ -36,3 +36,35 @@ All contributions will be reviewed by the maintainers. You may be asked to make 
 ## License
 By contributing to QAnubis, you agree that your contributions will be licensed under the same license as the project (MIT License).
 Thank you for helping to improve QAnubis!
+
+## Run Locally
+To run QAnubis locally for development or testing purposes, follow these steps:
+### Prerequisites
+1. **Install PNPM**: If you haven't already, install [PNPM](https://pnpm.io/) globally:
+    ```bash
+    npm install -g pnpm
+    ```
+2. Docker is required to run QAnubis locally. Make sure you have [Docker](https://www.docker.com/get-started) installed and running on your machine.
+
+### Steps to Run Locally
+1. **Clone the Repository**: Start by cloning the QAnubis repository to your local machine.
+    ```bash
+    git clone https://github.com/unipampa-lesse/qanubis.git
+    ```
+2. **Navigate to the Project Directory**:
+    ```bash
+    cd qanubis
+    ```
+3. Run docker compose to start the required services:
+    ```bash
+    docker compose up -d
+    ```
+4. **Install Dependencies**: Make sure you have all the necessary dependencies installed. You can do this by running:
+    ```bash
+    pnpm install
+    ```
+5. **Start the Development Server**: Once the dependencies are installed, you can start the development server with:
+    ```bash
+    pnpm start:dev
+    ```
+6. **Access the Application**: Open your web browser and navigate to `http://localhost:3000` to access the QAnubis application.
