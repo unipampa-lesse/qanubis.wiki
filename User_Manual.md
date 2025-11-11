@@ -1,1 +1,2 @@
 # User Manual for QAnubis
+Welcome to the User Manual for QAnubis! This document provides comprehensive information on how to use QAnubis for your qualitative data analysis needs. Here, you will find detailed instructions, features, and functionalities of the software to help you make the most out of your research experience.
