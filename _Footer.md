@@ -1,2 +1,2 @@
 ## Footer
-© 2025 QAnubis. All rights reserved.
+© 2026 QAnubis. All rights reserved.
