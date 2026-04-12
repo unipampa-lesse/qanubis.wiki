@@ -38,33 +38,65 @@ By contributing to QAnubis, you agree that your contributions will be licensed u
 Thank you for helping to improve QAnubis!
 
 ## Run Locally
-To run QAnubis locally for development or testing purposes, follow these steps:
-### Prerequisites
-1. **Install PNPM**: If you haven't already, install [PNPM](https://pnpm.io/) globally:
-    ```bash
-    npm install -g pnpm
-    ```
-2. Docker is required to run QAnubis locally. Make sure you have [Docker](https://www.docker.com/get-started) installed and running on your machine.
 
-### Steps to Run Locally
-1. **Clone the Repository**: Start by cloning the QAnubis repository to your local machine.
+To run QAnubis locally for development or testing purposes, follow these steps.
+
+### Prerequisites
+
+- **Node.js ≥ 24** — [nodejs.org](https://nodejs.org/)
+- **pnpm** — `npm install -g pnpm`
+- **Docker** with Compose plugin — [docker.com/get-started](https://www.docker.com/get-started)
+
+### Steps
+
+1. **Clone the repository**
     ```bash
     git clone https://github.com/unipampa-lesse/qanubis.git
-    ```
-2. **Navigate to the Project Directory**:
-    ```bash
     cd qanubis
     ```
-3. Run docker compose to start the required services:
+
+2. **Copy the environment file**
+    ```bash
+    cp .env.example .env
+    ```
+    All defaults in `.env.example` work out of the box with Docker Compose — no changes needed for local development.
+
+3. **Start local services** (PostgreSQL, MinIO, MailHog)
     ```bash
     docker compose up -d
     ```
-4. **Install Dependencies**: Make sure you have all the necessary dependencies installed. You can do this by running:
+    | Service | URL |
+    |---------|-----|
+    | App (after step 6) | http://localhost:3000 |
+    | MinIO console (object storage) | http://localhost:9001 |
+    | MailHog (email catcher) | http://localhost:8025 |
+
+4. **Install dependencies**
     ```bash
     pnpm install
     ```
-5. **Start the Development Server**: Once the dependencies are installed, you can start the development server with:
+
+5. **Set up the database**
+
+    Apply migrations (you'll be prompted for a migration name on the very first run — type `initial` and press Enter):
     ```bash
-    pnpm start:dev
+    pnpm prisma:migrate
     ```
-6. **Access the Application**: Open your web browser and navigate to `http://localhost:3000` to access the QAnubis application.
+
+    Seed sample data and dev users:
+    ```bash
+    pnpm prisma:seed
+    ```
+
+    This creates two seed users you can sign in with immediately:
+    | Email | Password | Role |
+    |-------|----------|------|
+    | admin@qanubis.local | admin123 | Admin |
+    | researcher@qanubis.local | user123 | User |
+
+6. **Start the development server**
+    ```bash
+    pnpm dev
+    ```
+
+7. Open **http://localhost:3000** and sign in with one of the seed accounts above.
