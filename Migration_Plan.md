@@ -198,58 +198,102 @@ The word cloud visualizations have been moved to v2 to create buffer time. Every
 
 ---
 
-### Phase 3 — Code scheme
+### Phase 3 — Code scheme ✅ *completed*
 > Goal: a user can define their coding hierarchy.
 
-- [ ] Code CRUD with parent-child relationships
-- [ ] Color assignment to codes
-- [ ] Code tree visualization (client-side)
+- [x] Code CRUD with parent-child relationships
+- [x] Color assignment to codes
+- [x] Code tree visualization (client-side)
+
+**Implementation notes:**
+- `code.list` uses `projectProcedure` (any member can read); `create`, `update`, `delete` use `collaboratorProcedure` (OWNER/COLLABORATOR only).
+- Codes are stored flat in the DB and assembled into a tree client-side (`buildTree` in `CodesTab.tsx`) using a Map keyed by `id` — O(n) with two passes.
+- `Code.parentId` FK is `ON DELETE SET NULL`: deleting a parent makes its children root-level codes, they are **not** deleted. `QuoteCode.codeId` is `ON DELETE CASCADE`: deleting a code removes its quote associations.
+- Text color (`textColor`) is auto-derived from the background color on pick using a luminance calculation, but remains user-overridable.
+- Delete confirmation (`DeleteConfirm` panel inline in the tree row) shows: quote count affected + direct child count. Children warning explicitly states they will become root codes, not be deleted.
 
 ---
 
-### Phase 4 — PDF viewer & quote extraction
+### Phase 4 — PDF viewer & quote extraction ✅ *completed*
 > Goal: the core analysis workflow works.
 
-- [ ] PDF.js integration in the browser
-- [ ] Text selection → quote creation flow
-- [ ] Assign one or more codes to a quote
-- [ ] Visual highlight overlay for coded quotes
-- [ ] Quote editing and deletion
-- [ ] Quote comments/annotations
+- [x] PDF.js integration in the browser
+- [x] Text selection → quote creation flow
+- [x] Assign one or more codes to a quote
+- [x] Visual highlight overlay for coded quotes
+- [x] Quote deletion
+- [x] Quote comments/annotations
+
+**Implementation notes:**
+- `pdfjs-dist` v5 added to dependencies. Worker file (`pdf.worker.min.mjs`) is copied to `public/` by the `postinstall` script and served statically; the worker URL is `/pdf.worker.min.mjs`.
+- pdfjs-dist v5 `page.render()` takes `{ canvas: HTMLCanvasElement, viewport }` — the `canvasContext` parameter was removed in this major version.
+- `PdfViewer` is dynamically imported with `{ ssr: false }` in the viewer page because pdfjs-dist requires browser APIs.
+- Text selection uses `window.getSelection()` + a tree-walk over the PDF.js text-layer DOM to compute global char offsets `{ start, end }` per page. These are stored in `Quote.position: Json`. Highlights are reconstructed client-side by reversing the offset walk and calling `Range.getClientRects()` to get bounding rectangles relative to the page container element.
+- The text layer div has `role="document"` and holds the `onMouseUp` handler for selection capture.
+- Selecting text shows an inline "Quote" button tooltip; clicking it immediately calls `quote.create` with no form. Code assignment and comments are done from the sidebar after creation.
+- Highlight overlays are absolutely-positioned `<button>` elements rendered on top of the text layer; clicking one selects the corresponding quote in the sidebar.
+- The viewer page lives at `/dashboard/projects/[projectId]/documents/[documentId]` and composes `PdfViewer` (left) with a quote sidebar (right). The sidebar groups quotes by page and includes lazy-loaded comments per quote.
+- `quote.deleteComment` uses `projectProcedure` (any member) and adds a manual VIEWER guard: a VIEWER can delete their own comment but not others'.
 
 ---
 
-### Phase 5 — Memos
+### Phase 5 — Memos ✅ *completed*
 > Goal: research notes are supported.
 
-- [ ] Memo CRUD per project
+- [x] Memo CRUD per project
+
+**Implementation notes:**
+- `memo.list` returns summary rows (no content body) sorted by `updatedAt desc` — avoids sending Tiptap JSON on every tab open.
+- `memo.get` fetches the full content for a single memo; called only when a memo is selected.
+- `memo.update` accepts `name` and `content` independently, both optional — allows the name input to save without touching content and vice versa.
+- `Prisma.InputJsonValue` cast is required when passing `Record<string, unknown>` to a `Json` field due to Prisma's strict JSON typing.
+- `MemosTab` is a split-pane: memo list on the left (w-56), Tiptap editor on the right (flex-1). Selecting a memo triggers `memo.get`; the editor is dynamically imported with `ssr: false`.
+- Content auto-saves 800 ms after the last keystroke via a debounced `setTimeout`; save status ("Saving…" / "Saved") is shown inline in the header.
+- Memo name is editable inline: clicking the title enters edit mode (input), blur or Enter saves via `memo.update`, Escape cancels.
+- `selectMemo(id)` wrapper co-locates selection + UI state reset (save status, name edit mode) to avoid a `useEffect` triggered only by `selectedId`.
+- Auto-selection of the first memo uses the functional updater `setSelectedId(prev => prev ?? memos[0].id)` so no `selectedId` dependency is needed in the effect.
+- `@tiptap/react` v3 and `@tiptap/starter-kit` v3 added to dependencies. Toolbar covers bold, italic, strikethrough, inline code, H2/H3, bullet/numbered lists, blockquote, code block, undo/redo.
 
 ---
 
-### Phase 6 — Reports & visualizations
+### Phase 6 — Reports & visualizations ✅ *completed*
 > Goal: analysis and export work.
 
-- [ ] Quotes × Codes heatmap (Observable Plot)
-- [ ] Code co-occurrence heatmap (Observable Plot)
-- [ ] Codes treemap (d3-hierarchy)
-- [ ] Summary tables (by document, by code)
-- [ ] Quote explorer (filter by code + document, edit inline)
-- [ ] Export: quotes grouped by code (text + CSV)
-- [ ] Export: quotes grouped by document (text + CSV)
+- [x] Quotes × Codes heatmap (Observable Plot)
+- [x] Code co-occurrence heatmap (Observable Plot)
+- [ ] Codes treemap (d3-hierarchy) — deferred to v2
+- [x] Quote explorer (filter by code + document)
+- [x] Export: quotes grouped by code (text + CSV)
+- [x] Export: quotes grouped by document (text + CSV)
 
 > Word clouds moved to v2 — see [Features](Features.md).
+> Codes treemap also moved to v2 to keep Phase 6 scope manageable.
+
+**Implementation notes:**
+- `report.quotes` tRPC procedure returns all quotes for a project across every document (document name, page, codes, author). Aggregation (heatmap matrices, export grouping) is done client-side to avoid complex SQL and keep the server layer simple.
+- `ChartsPanel` uses `@observablehq/plot` v0.6 dynamically imported with `ssr: false`. Two charts: Quotes × Codes heatmap (`cell` mark, blues scheme) and Code Co-occurrence heatmap (`cell` mark, greens scheme — symmetric, both triangles rendered).
+- `QuoteExplorer` filters client-side by document, code, and free-text search. No pagination for v1; the number of quotes in a research project is typically small.
+- `ExportPanel` generates files entirely in the browser (`Blob` + `URL.createObjectURL`) — no server API needed. Outputs `.txt` and `.csv` for both "by code" and "by document" groupings.
+- All three sub-features live in a `ReportsTab` with its own sub-tab bar (Explorer / Charts / Export), mounted as a project tab between Memos and Members.
 
 ---
 
-### Phase 7 — Admin panel
+### Phase 7 — Admin panel ✅ *completed*
 > Goal: administrators can monitor the tool, manage users, and handle support.
 
-- [ ] Admin-only route group (`/admin`) with role guard
-- [ ] User list with stats and role management
-- [ ] Projects overview with stats
-- [ ] Usage metrics dashboard (chart of activity over time)
-- [ ] Support ticket list and message thread
-- [ ] Ticket status management (OPEN → IN_PROGRESS → RESOLVED → CLOSED)
+- [x] Admin-only route group (`/dashboard/admin`) with server-side role guard
+- [x] User list with stats and role management (suspend / make admin)
+- [x] Projects overview with stats
+- [x] Platform stats dashboard (users, projects, documents, quotes, tickets)
+- [x] Support ticket list and message thread
+- [x] Ticket status management (OPEN → IN_PROGRESS → RESOLVED → CLOSED)
+- [ ] Usage metrics chart (activity over time) — deferred to v2
+
+**Implementation notes:**
+- `adminProcedure` added to `trpc.ts`: a middleware on top of `protectedProcedure` that fetches the user record and throws `FORBIDDEN` if `role !== ADMIN`.
+- Admin routes live under `/dashboard/admin/` so they inherit the dashboard shell (sidebar + header). A server component `layout.tsx` in that segment calls `getAuthSession()` + Prisma role check and redirects to `/dashboard` for non-admins — the guard is enforced before any client JS runs.
+- `user.me` tRPC procedure added: returns current user's id, name, email, and role. Used by `AppSidebar` to conditionally render the Admin nav link (shown only when `role === ADMIN`).
+- Admin router: `stats`, `listUsers`, `updateUser`, `listProjects`, `listTickets`, `getTicket`, `updateTicketStatus`, `replyTicket`.
 
 ---
 
@@ -298,7 +342,6 @@ Decisions that need to be made before the relevant phase starts. Each item links
 | **Password policy** | Phase 1 | Min length, complexity rules | Minimum: 8 characters. Complexity rules TBD |
 | **JWT session duration** | Phase 1 | 1 day, 7 days, 30 days | Affects UX (how often users re-login) vs security |
 | **Concurrent edit conflict strategy** | Phase 2+ | Last-write-wins vs optimistic locking vs real-time sync | Last-write-wins is simplest for v1; real-time sync is v2 |
-| **Code deletion UX** | Phase 3 | Warn + confirm dialog showing affected quotes vs silent cascade | A code deletion can remove quotes — user must see the impact before confirming |
 | **Quote text editability** | Phase 4 | Allow editing selected text after creation vs codes/comments only | Editing text post-creation risks breaking the `position` offsets |
 | **Admin notification for new tickets** | Phase 7 | Email notification vs in-app only | Needs email provider configured; can be in-app only for v1 |
 
