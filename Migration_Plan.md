@@ -291,17 +291,6 @@ The word cloud visualizations have been moved to v2 to create buffer time. Every
 
 ## Open decisions
 
-| Topic | Status | Notes |
-|-------|--------|-------|
-| Self-hosting documentation | Pending | Docker Compose with MinIO + Postgres |
-| Email provider for auth verification | Pending | Resend, Nodemailer, or similar |
-
----
-
----
-
-## Open decisions
-
 Decisions that need to be made before the relevant phase starts. Each item links to the phase it blocks.
 
 | Decision | Blocks | Options | Notes |

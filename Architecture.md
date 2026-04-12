@@ -17,8 +17,9 @@ No changes to routers, components, or business logic.
 
 | Provider | Interface | Implementations | Selected via |
 |----------|-----------|-----------------|-------------|
-| Storage | `IStorageProvider` | `MinioStorage`, `S3Storage` | `STORAGE_PROVIDER` env |
+| Storage | `IStorageProvider` | `S3Storage` | `STORAGE_PROVIDER` env |
 | Email | `IEmailProvider` | `NodemailerEmail` | `EMAIL_PROVIDER` env (extensible) |
+| Email template | `IEmailTemplateProvider` | `ReactEmailTemplate` | internal — not configurable |
 
 ### Storage provider
 
@@ -32,24 +33,20 @@ interface IStorageProvider {
 }
 ```
 
-**Implementations:**
+**Implementation:**
 
 | Class | `STORAGE_PROVIDER` value | Use case |
 |-------|--------------------------|----------|
-| `MinioStorage` | `minio` | Local development, self-hosted production |
-| `S3Storage` | `s3` | AWS S3 or Cloudflare R2 (same S3-compatible API) |
+| `S3Storage` | `s3` (default) | AWS S3, Cloudflare R2, or MinIO (all use the same S3-compatible API) |
 
-`S3Storage` works for both AWS S3 and Cloudflare R2 — they share the same SDK (`@aws-sdk/client-s3`). Only the endpoint URL differs, set via `STORAGE_ENDPOINT`.
+There is a single `S3Storage` implementation that works for all S3-compatible services. For local development, MinIO is configured with `STORAGE_PROVIDER=s3` and `STORAGE_ENDPOINT` pointing to the local MinIO container. No separate `MinioStorage` class is needed.
 
 **Factory:**
 ```ts
 // src/providers/storage/index.ts
 export function getStorageProvider(): IStorageProvider {
-  switch (process.env.STORAGE_PROVIDER) {
-    case 's3':    return new S3Storage()
-    case 'minio': return new MinioStorage()
-    default:      return new MinioStorage() // local dev default
-  }
+  // only "s3" supported — covers AWS S3, Cloudflare R2, and MinIO
+  return new S3Storage()
 }
 ```
 
@@ -93,13 +90,15 @@ src/
 └── providers/
     ├── storage/
     │   ├── interface.ts      ← IStorageProvider
-    │   ├── minio.ts          ← MinioStorage
-    │   ├── s3.ts             ← S3Storage (AWS S3 + Cloudflare R2)
+    │   ├── s3.ts             ← S3Storage (AWS S3, Cloudflare R2, MinIO)
     │   └── index.ts          ← factory
-    └── email/
-        ├── interface.ts      ← IEmailProvider
-        ├── nodemailer.ts     ← NodemailerEmail
-        └── index.ts          ← factory
+    ├── email/
+    │   ├── interface.ts      ← IEmailProvider
+    │   ├── nodemailer.ts     ← NodemailerEmail
+    │   └── index.ts          ← factory
+    └── email-template/
+        ├── interface.ts      ← IEmailTemplateProvider
+        └── index.ts          ← React Email implementation
 ```
 
 ---
@@ -179,16 +178,19 @@ No external accounts needed. All services are local.
 | `DATABASE_URL` | ✅ | PostgreSQL connection string |
 | `NEXTAUTH_SECRET` | ✅ | NextAuth signing secret |
 | `NEXTAUTH_URL` | ✅ | Public base URL of the app |
-| `GOOGLE_CLIENT_ID` | Auth | Google OAuth — omit to disable Google login |
-| `GOOGLE_CLIENT_SECRET` | Auth | Google OAuth |
-| `STORAGE_PROVIDER` | ✅ | `minio` or `s3` |
-| `STORAGE_ENDPOINT` | ✅ | MinIO or R2/S3 endpoint URL |
+| `GOOGLE_CLIENT_ID` | OAuth | Google OAuth — omit to disable Google login |
+| `GOOGLE_CLIENT_SECRET` | OAuth | Google OAuth |
+| `GITHUB_CLIENT_ID` | OAuth | GitHub OAuth — omit to disable GitHub login |
+| `GITHUB_CLIENT_SECRET` | OAuth | GitHub OAuth |
+| `STORAGE_PROVIDER` | ✅ | `s3` (default) — covers AWS S3, Cloudflare R2, and MinIO |
+| `STORAGE_ENDPOINT` | ✅ | S3/R2/MinIO endpoint URL |
+| `STORAGE_REGION` | | AWS region (default: `us-east-1`; ignored by MinIO/R2) |
 | `STORAGE_ACCESS_KEY` | ✅ | Storage access key |
 | `STORAGE_SECRET_KEY` | ✅ | Storage secret key |
 | `STORAGE_BUCKET` | ✅ | Bucket name |
 | `EMAIL_PROVIDER` | ✅ | `nodemailer` (default) |
 | `SMTP_HOST` | Email | SMTP server host |
-| `SMTP_PORT` | Email | SMTP server port |
-| `SMTP_USER` | Email | SMTP username |
-| `SMTP_PASS` | Email | SMTP password |
-| `SMTP_FROM` | Email | Sender address (e.g. `noreply@qanubis.app`) |
+| `SMTP_PORT` | Email | SMTP server port (default: `1025` for MailHog) |
+| `SMTP_USER` | Email | SMTP username (optional for MailHog) |
+| `SMTP_PASS` | Email | SMTP password (optional for MailHog) |
+| `SMTP_FROM` | Email | Sender address (default: `QAnubis <noreply@qanubis.app>`) |

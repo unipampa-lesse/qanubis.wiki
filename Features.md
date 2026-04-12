@@ -26,9 +26,12 @@ Good UI/UX is a first-class requirement of QAnubis, not an afterthought. Researc
 
 | Feature | Notes |
 |---------|-------|
-| Sign up with email and password | With email verification |
-| Sign in with Google OAuth | Already implemented |
-| Password reset via email | |
+| Sign up with email and password | Email auto-verified on registration; email verification flow is a future phase |
+| Sign in with email and password | ✅ Implemented |
+| Sign in with Google OAuth | ✅ Implemented — optional, enabled via `GOOGLE_CLIENT_ID` env var |
+| Sign in with GitHub OAuth | ✅ Implemented — optional, enabled via `GITHUB_CLIENT_ID` env var |
+| Remember me (30-day session) | ✅ Implemented — default session is 24 h; checking "Keep me logged in" extends to 30 days |
+| Password reset via email | UI implemented; email delivery wired in a future phase |
 | User profile (name, avatar) | |
 
 ---

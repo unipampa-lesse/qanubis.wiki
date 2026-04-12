@@ -16,6 +16,7 @@ erDiagram
         datetime emailVerified "nullable"
         string avatar "nullable"
         enum role "USER or ADMIN"
+        boolean suspended "false by default"
         datetime createdAt
         datetime updatedAt
     }
@@ -167,7 +168,7 @@ erDiagram
 
 ### User
 
-Represents a registered account. `password` is nullable because OAuth users (Google) don't have a password. `role` controls access to the admin panel — only `ADMIN` users can access `/admin` routes.
+Represents a registered account. `password` is nullable because OAuth users (Google, GitHub) don't have a password. `role` controls access to the admin panel — only `ADMIN` users can access `/admin` routes. `suspended = true` blocks sign-in for that account; the admin panel toggles this flag.
 
 `Account` is a NextAuth internal table — do not use it directly in application logic.
 
@@ -194,7 +195,7 @@ A `Project` has no direct owner field. Ownership is expressed through `ProjectMe
 
 Represents a pending invitation to join a project. The flow:
 
-1. Owner creates an invite for an email address → a `ProjectInvite` row is created with a unique `token` and `expiresAt = now + 7 days`.
+1. Owner creates an invite for an email address → a `ProjectInvite` row is created with a unique `token` and `expiresAt = now + 48 hours`.
 2. An email is sent to the invitee with a link: `/invite?token=<token>`.
 3. If the invitee has an account → they accept and a `ProjectMember` row is created.
 4. If the invitee has no account → they sign up first, then are redirected to accept.
@@ -208,7 +209,7 @@ The `token` is a cryptographically random string, never the invite `id`. Expired
 
 `storageKey` stores the object path in S3/MinIO (e.g. `projects/abc123/documents/def456.pdf`), never a full URL. Presigned URLs are generated on demand when a user opens a document.
 
-`pageCount`, `fileSize`, and `extractedTitle` are extracted server-side at upload time using `pdfjs-dist`. This means document listings never need to fetch from storage — they are fully served from the database.
+`pageCount`, `fileSize`, and `extractedTitle` are extracted server-side at upload time using `pdf-parse` (a CommonJS module wrapped in `src/lib/pdf.ts`). This means document listings never need to fetch from storage — they are fully served from the database. Extraction failures are non-fatal; defaults (0 pages, null title) are stored instead.
 
 The full text content of the PDF is **not** stored. PDF.js extracts the text layer client-side when the document is opened in the viewer. Server-side text extraction would only be needed for full-text search, which is a v2 feature.
 
