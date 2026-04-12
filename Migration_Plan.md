@@ -120,16 +120,15 @@ See [Architecture](Architecture.md) for the full interface definitions, implemen
 
 ### Deployment strategy
 
-**Decision:** VPS with Docker as the production target. Vercel for demo and PR previews only.
+**Decision:** VPS with Docker is the only production target.
 
-**Why not Vercel for production:**
-- Vercel serverless functions have a 10s timeout (60s on paid plan). PDF metadata extraction on upload can exceed this for large files.
-- Self-hosted research institutions need full control over their data — running on Vercel means data goes through Vercel's infrastructure.
-- Docker on a VPS (Hetzner, DigitalOcean, etc.) costs ~€5–10/month and has no constraints.
+**Why VPS over serverless platforms:**
+- Serverless functions have short timeouts (10–60 s) that can be exceeded during PDF metadata extraction on large files.
+- Self-hosted research institutions need full control over their data — no data should flow through a third-party hosting provider's infrastructure.
+- Docker on a VPS (Hetzner, DigitalOcean, etc.) costs ~€5–10/month and has no platform constraints.
 
 **Release pipeline:**
 - CI builds a Docker image and publishes to **GitHub Container Registry (GHCR)** — free for public repositories.
-- The Vercel demo instance deploys from the same pipeline for validation.
 - Self-hosters pull the image: `docker pull ghcr.io/unipampa-lesse/qanubis:latest`
 
 See [Architecture](Architecture.md) for the full deployment diagram and environment variable reference.

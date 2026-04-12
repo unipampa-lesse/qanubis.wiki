@@ -143,19 +143,13 @@ VPS
 └── (optional) Docker container: Nginx reverse proxy
 ```
 
-The app is built with `output: 'standalone'` in `next.config.ts`, producing a self-contained Node.js server with no Vercel dependency.
+The app is built with `output: 'standalone'` in `next.config.ts`, producing a self-contained Node.js server.
 
 The release pipeline publishes a Docker image to **GitHub Container Registry (GHCR)** — free for public repositories. Self-hosters pull the image directly:
 
 ```bash
 docker pull ghcr.io/unipampa-lesse/qanubis:latest
 ```
-
-### Demo — Vercel
-
-Used for the official demo instance and PR previews during development. Vercel is **not** the recommended production target because of serverless function timeouts (10s default), which can be hit during PDF metadata extraction on upload.
-
-Environment variables for the Vercel instance point to Cloudflare R2 (`STORAGE_PROVIDER=s3`) and an external SMTP (`EMAIL_PROVIDER=nodemailer`).
 
 ### Local development
 
