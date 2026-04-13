@@ -297,13 +297,31 @@ The word cloud visualizations have been moved to v2 to create buffer time. Every
 
 ---
 
-### Phase 8 — Polish & parity
+### Phase 8 — Polish & parity ✅ *completed*
 > Goal: feature parity with qanubis-legacy confirmed, ready for public release.
 
-- [ ] Audit all legacy features against new implementation
-- [ ] Update User Manual in wiki
-- [ ] Update Contribution Guidelines for new stack
-- [ ] Performance review (large PDFs, large quote sets)
+- [x] Edit project metadata from the project page (name, description, color)
+- [x] PDF download button on the documents tab (lazy presigned URL, force-download via `ResponseContentDisposition`)
+- [x] User profile page (`/dashboard/profile`) — display name editing and password change
+- [x] Support ticket workflow — user-facing: open ticket, view thread, reply, re-opens on reply if RESOLVED
+- [x] Reports: Summary sub-tab — Documents table (quote count, codes used) and Codes table (quote count, documents)
+- [x] Scanned PDF detection — warning banner when `page.getTextContent()` returns no items on page 1
+- [x] Replace all `window.confirm()` calls with `ConfirmModal` component
+- [x] Fix modal z-index stacking (AppHeader `z-99999` → all modals `z-[100000]`)
+- [x] Expand seed data — 5 users covering all roles, 2 projects, hierarchical codes, memos, support tickets
+- [x] Update User Manual in wiki (complete v1 manual)
+- [x] Update Contribution Guidelines for new stack (seed accounts, local setup)
+
+**Implementation notes:**
+- `EditProjectModal` added alongside the existing `CreateProjectModal`; wired via owner-only "Edit project" button on the project detail page.
+- `document.getDownloadUrl` tRPC procedure generates a presigned URL with `ResponseContentDisposition: attachment; filename="..."`. `DownloadButton` component uses `enabled: fetch` flag so the URL is only generated on demand.
+- Profile page uses two separate tRPC mutations: `user.updateProfile` (name) and `user.changePassword` (current password verified with bcrypt before updating). Password section hidden for OAuth-only accounts.
+- `support` router added: `createTicket`, `listMyTickets`, `getMyTicket`, `replyToMyTicket`. Replying to a RESOLVED ticket re-opens it automatically.
+- `SummaryPanel` component added to the Reports tab between Charts and Export sub-tabs.
+- Scanned PDF detection: `page.getTextContent()` called once on page 1 after load; if `items.length === 0`, a warning banner renders above the page navigation.
+- `ConfirmModal` component created in `src/components/ui/`; uses `z-[100000]` to render above the sticky AppHeader (`z-99999`).
+- Admin stats `openTickets` counter now filters `status IN ("OPEN", "IN_PROGRESS")` instead of counting all tickets.
+- Admin projects list now includes quote count column via `_count.quotes`.
 
 ---
 

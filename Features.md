@@ -32,7 +32,7 @@ Good UI/UX is a first-class requirement of QAnubis, not an afterthought. Researc
 | Sign in with GitHub OAuth | ✅ Implemented — optional, enabled via `GITHUB_CLIENT_ID` env var |
 | Remember me (30-day session) | ✅ Implemented — default session is 24 h; checking "Keep me logged in" extends to 30 days |
 | Password reset via email | UI implemented; email delivery wired in a future phase |
-| User profile (name, avatar) | |
+| User profile (display name + password change) | ✅ Implemented — avatar is v2 |
 
 ---
 
@@ -69,7 +69,7 @@ Projects are the top-level container for all research material. **Collaboration 
 | Upload PDF to a project | Max **50 MB** per file |
 | List documents in a project | With name, upload date, page count, quote count |
 | Delete document | Removes file from storage and all associated quotes |
-| Download original PDF | |
+| Download original PDF | ✅ Implemented |
 
 > **File format:** PDF only in v1. Other formats (DOCX, images) are v2.
 
@@ -92,7 +92,7 @@ This is the core analysis workflow of QAnubis. It must be smooth and reliable.
 | Edit quote text, codes, comments | |
 | Delete quote | |
 | Display which page each quote comes from | |
-| **Scanned PDF warning** | If PDF has no text layer, show a clear message explaining that quote extraction is not available for this document. OCR support is v2. |
+| **Scanned PDF warning** | ✅ Implemented — detects missing text layer on page 1 and shows a warning banner. OCR support is v2. |
 
 ---
 
@@ -202,7 +202,7 @@ These features are desirable but will not block the first release. They are list
 | **Public share link** (read-only report) | Auth model extension |
 | **Change history** for quotes and codes | Audit log table |
 | **XLSX export** | Additional export format |
-| **Multi-language UI** | i18n infrastructure partially in place |
+| **Multi-language UI** | ✅ PT/EN implemented — additional languages are v2 |
 | **Mobile-optimized layout** | Requires separate UX design for small screens |
 
 ---

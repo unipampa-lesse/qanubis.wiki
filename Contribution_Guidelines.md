@@ -88,11 +88,17 @@ To run QAnubis locally for development or testing purposes, follow these steps.
     pnpm prisma:seed
     ```
 
-    This creates two seed users you can sign in with immediately:
-    | Email | Password | Role |
-    |-------|----------|------|
-    | admin@qanubis.local | admin123 | Admin |
-    | researcher@qanubis.local | user123 | User |
+    This creates the following seed accounts:
+
+    | Email | Password | Role | Notes |
+    |-------|----------|------|-------|
+    | admin@qanubis.local | admin123 | Admin | Full admin panel access |
+    | owner@qanubis.local | user123 | User | Owner of *Remote Work Study* |
+    | collaborator@qanubis.local | user123 | User | Collaborator on *Remote Work Study*, Owner of *Interview Archive* |
+    | viewer@qanubis.local | user123 | User | Viewer on *Remote Work Study* |
+    | researcher@qanubis.local | user123 | User | Legacy compatibility account |
+
+    The seed also creates two sample projects, codes with a two-level hierarchy, memos, and support tickets so you can explore every feature immediately after setup.
 
 6. **Start the development server**
     ```bash
